@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebAudit — технический отчёт</title>
+<style>
+:root{color-scheme:light;--ink:#172536;--muted:#536476;--line:#dce3ea;--paper:#fff;--bg:#f3f6f8;--accent:#155c68}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1120px;margin:auto;padding:32px 20px 64px}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(28px,5vw,44px);line-height:1.15;overflow-wrap:anywhere}
+h2{font-size:23px;margin-bottom:18px}h3{font-size:17px}.muted,small{color:var(--muted)}.brand{font-weight:750;letter-spacing:.08em;color:var(--accent);margin-bottom:18px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;margin:16px 0}
+.hero{display:grid;grid-template-columns:140px 1fr;gap:24px;align-items:center}.score{font-size:48px;font-weight:750;color:var(--accent);line-height:1}.score small{font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}.tile{border:1px solid var(--line);border-radius:10px;padding:14px}
+.number{font-size:25px;font-weight:700}.bar{height:9px;border-radius:8px;background:#e8edf1;overflow:hidden;margin:9px 0}.fill{height:100%;background:var(--accent);border-radius:8px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.distribution{display:flex;height:16px;overflow:hidden;border-radius:8px;background:#e8edf1}.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+select,input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);max-width:100%}
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:650;overflow-wrap:anywhere}
+.badge{display:inline-block;border-radius:5px;padding:2px 7px;font-size:12px;color:white;margin-right:8px;vertical-align:middle}
+.detail{padding:12px 0 0 12px;overflow-wrap:anywhere}.detail b{display:block;margin-top:8px}.detail p{margin:2px 0 8px;white-space:pre-wrap}
+img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}ul{padding-left:22px}footer{color:var(--muted);font-size:13px}
+[hidden]{display:none!important}@media(max-width:540px){.hero{grid-template-columns:1fr}.panel{padding:15px}}
+@media print{body{background:white}main{padding:0}.filters{display:none}.panel{break-inside:avoid}details{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<header><div class="brand">WEB AUDIT</div><h1>Технический аудит сайта</h1><p class="muted">$site</p><small>Проверка начата $date UTC</small></header>
+<section class="panel hero"><div><div class="score">$score</div><small>Общая оценка</small></div><div><h2>Резюме для заказчика</h2><p>$summary</p><p class="muted">$coverage</p></div></section>
+<section class="panel"><h2>Статистика замечаний</h2><div class="distribution">$distribution</div><div class="legend">$legend</div></section>
+<section class="panel"><h2>Оценки по категориям</h2><div class="grid">$categories</div></section>
+<section class="panel"><h2>Приоритетные замечания</h2>$priority</section>
+<section class="panel"><h2>Подробные результаты</h2>
+<div class="filters"><label>Категория <select id="category"><option value="">Все</option>$options</select></label>
+<label>Важность <select id="severity"><option value="">Все</option>$levels</select></label>
+<label>Поиск <input id="search" type="search" placeholder="Название или URL"></label></div>
+<p id="count" class="muted" aria-live="polite"></p><div id="findings">$findings</div></section>
+$screenshots
+<section class="panel"><h2>Объём и ограничения</h2><ul>$limitations</ul><p class="muted">Оценка категории = 100 − округлённое значение 4 × сумма весов / число выполненных проверок, минимум 0. Веса Critical 25, High 12, Medium 5, Low 2, Info 0. Общая оценка — среднее доступных категорий. Пропущенные проверки не штрафуются.</p></section>
+<footer>WebAudit · Автономный отчёт</footer>
+</main>
+<script>
+const category=document.getElementById('category'), severity=document.getElementById('severity'), search=document.getElementById('search');
+const cards=Array.from(document.querySelectorAll('#findings details'));
+function filter(){let n=0;const q=search.value.toLocaleLowerCase();for(const c of cards){
+const show=(!category.value||c.dataset.category===category.value)&&(!severity.value||c.dataset.severity===severity.value)&&(!q||c.textContent.toLocaleLowerCase().includes(q));
+c.hidden=!show;if(show)n++;}document.getElementById('count').textContent='Показано: '+n+' из '+cards.length;}
+for(const el of [category,severity,search])el.addEventListener('input',filter);filter();
+</script></body></html>

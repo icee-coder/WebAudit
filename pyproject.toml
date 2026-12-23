@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "webaudit"
+version = "1.0.0"
+description = "Passive website auditing and offline reports"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+browser = ["playwright>=1.48,<2"]
+
+[project.scripts]
+webaudit = "webaudit.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["webaudit*"]
+
+[tool.setuptools.package-data]
+webaudit = ["templates/*.html"]
